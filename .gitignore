@@ -1,0 +1,15 @@
+# Build artifacts
+.build/
+EasyWisper.app/
+*.app
+
+# Xcode / SwiftPM
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+
+# macOS
+.DS_Store
+
+# Downloaded models (kept in Application Support at runtime, never in-repo)
+*.bin
