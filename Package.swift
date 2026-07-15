@@ -9,16 +9,20 @@ let package = Package(
     products: [
         .executable(name: "EasyWisper", targets: ["EasyWisper"])
     ],
-    dependencies: [
-        .package(url: "https://github.com/exPHAT/SwiftWhisper.git", branch: "master")
-    ],
     targets: [
+        // Metal-enabled whisper.cpp v1.9.1, prebuilt from source (see scripts/build-whisper-xcframework.sh).
+        .binaryTarget(name: "CWhisper", path: "Frameworks/whisper.xcframework"),
         .executableTarget(
             name: "EasyWisper",
-            dependencies: [
-                .product(name: "SwiftWhisper", package: "SwiftWhisper")
-            ],
-            path: "Sources/EasyWisper"
+            dependencies: ["CWhisper"],
+            path: "Sources/EasyWisper",
+            linkerSettings: [
+                .linkedFramework("Metal"),
+                .linkedFramework("MetalKit"),
+                .linkedFramework("Foundation"),
+                .linkedFramework("Accelerate"),
+                .linkedLibrary("c++")
+            ]
         )
     ]
 )

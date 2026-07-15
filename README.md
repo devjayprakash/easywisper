@@ -2,8 +2,8 @@
 
 A local, on-device dictation app for macOS — a lightweight take on OpenSuperWhisper.
 Hold a global hotkey, speak, release, and your transcribed text is pasted into whatever
-app you're in. All transcription runs locally via **whisper.cpp** (through SwiftWhisper);
-nothing leaves your machine.
+app you're in. All transcription runs locally via **whisper.cpp v1.9.1 with the Metal
+(GPU) backend**; nothing leaves your machine.
 
 ## Features (MVP)
 
@@ -17,6 +17,9 @@ nothing leaves your machine.
 
 - Apple Silicon Mac, macOS 14+
 - **Full Xcode** installed (for the macOS SDK). The `Makefile` points at `/Applications/Xcode.app`.
+- The Metal-enabled `Frameworks/whisper.xcframework` is committed to the repo, so a normal
+  build needs nothing extra. To rebuild it from source (e.g. to bump the whisper.cpp version),
+  install cmake (`brew install cmake`) and run `./scripts/build-whisper-xcframework.sh`.
 
 ## Build & Run
 
@@ -60,7 +63,8 @@ After granting Input Monitoring or Accessibility you may need to click **Refresh
 
 - **Audio** — `AVAudioEngine` captures the mic and `AVAudioConverter` downsamples to 16 kHz mono Float32.
 - **Hotkey** — a listen-only `CGEvent` tap watches modifier key up/down globally.
-- **Transcription** — SwiftWhisper (whisper.cpp) runs the ggml model on-device (CPU/Accelerate).
+- **Transcription** — whisper.cpp v1.9.1 runs the ggml model on-device on the **Metal (GPU)**
+  backend (`use_gpu = 1`, embedded metal shader library). Wrapped via a thin C-API layer.
 - **Paste** — the text is placed on the pasteboard and a synthetic ⌘V is posted to the focused app.
 
 Models are stored in `~/Library/Application Support/EasyWisper/Models/`.
@@ -80,7 +84,8 @@ Sources/EasyWisper/
     HotkeyManager.swift      # global hold-to-record CGEvent tap
     TextInjector.swift       # pasteboard + synthetic ⌘V
   Transcription/
-    TranscriptionService.swift  # SwiftWhisper wrapper
+    TranscriptionService.swift  # whisper.cpp C-API wrapper (Metal)
+    WhisperLanguage.swift       # language codes for the picker
     ModelManager.swift          # model catalog + download w/ progress
   Support/Permissions.swift  # mic / input-monitoring / accessibility
   UI/PopoverView.swift       # the menu-bar control panel

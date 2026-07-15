@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftWhisper
 
 struct PopoverView: View {
     @EnvironmentObject var state: AppState
@@ -170,7 +169,7 @@ struct PopoverView: View {
             labeledRow("Language") {
                 Picker("", selection: $state.languageCode) {
                     ForEach(WhisperLanguage.allCases) { lang in
-                        Text(lang.rawValue.uppercased()).tag(lang.rawValue)
+                        Text(lang.displayName).tag(lang.rawValue)
                     }
                 }.labelsHidden()
             }

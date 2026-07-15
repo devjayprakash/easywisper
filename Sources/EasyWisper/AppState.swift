@@ -1,7 +1,6 @@
 import Foundation
 import AppKit
 import Combine
-import SwiftWhisper
 
 /// The central controller. Owns the recorder, hotkey, transcription service and settings,
 /// and drives the hold-to-record → transcribe → paste pipeline. Observed by the UI.
@@ -138,7 +137,11 @@ final class AppState: ObservableObject {
             await service.unload()
             return
         }
-        await service.loadModel(at: modelManager.localURL(for: model))
+        do {
+            try await service.loadModel(at: modelManager.localURL(for: model))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     func downloadSelectedModel() {
@@ -227,13 +230,13 @@ final class AppState: ObservableObject {
         }
 
         status = .transcribing
-        let language = WhisperLanguage(rawValue: languageCode) ?? .auto
+        let code = languageCode
         let translate = translateToEnglish
 
         Task {
             do {
                 let text = try await service.transcribe(
-                    frames: frames, language: language, translateToEnglish: translate)
+                    frames: frames, languageCode: code, translateToEnglish: translate)
                 await MainActor.run { self.finishTranscription(text) }
             } catch {
                 await MainActor.run {
